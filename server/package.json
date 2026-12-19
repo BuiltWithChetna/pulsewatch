@@ -1,0 +1,28 @@
+{
+  "name": "pulsewatch-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch-path=src src/server.js",
+    "start": "NODE_ENV=production node src/server.js",
+    "test": "NODE_ENV=test node --test --test-concurrency=1 \"tests/**/*.test.js\""
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "dotenv": "^17.0.0",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.0.0",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^9.0.0",
+    "morgan": "^1.10.1",
+    "undici": "^7.10.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "expect": "^30.0.0",
+    "mongodb-memory-server-core": "^12.1.0",
+    "supertest": "^7.1.0"
+  }
+}
