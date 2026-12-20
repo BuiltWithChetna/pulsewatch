@@ -1,0 +1,29 @@
+services:
+  mongo:
+    image: mongo:8
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ['CMD', 'mongosh', '--quiet', '--eval', 'db.runCommand({ ping: 1 })']
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+    ports:
+      - '4000:4000'
+    environment:
+      PORT: 4000
+      MONGO_URI: mongodb://mongo:27017/pulsewatch
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in a .env file next to docker-compose.yml}
+      BLOCK_PRIVATE_TARGETS: ${BLOCK_PRIVATE_TARGETS:-false}
+      TRUST_PROXY: ${TRUST_PROXY:-0}
+
+volumes:
+  mongo-data:
