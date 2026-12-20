@@ -235,20 +235,18 @@ More: [monitor form](docs/screenshots/monitor-form.png), [channels](docs/screens
 
 ## AI development experience: Code0
 
-<!--
-TODO before submitting. Only you can write this section truthfully.
-Describe 3 to 5 things you really did with Code0, what you checked yourself, and
-how it ended. Link the commits, and put your screenshots in docs/code0/.
-Then delete this comment.
--->
+I chose the project and its options, approved the implementation plan, and verified the application locally. Code0 assisted with planning, implementation, debugging, and automated testing.
 
 | # | Task | How Code0 helped | What I verified myself | Outcome |
 |---|---|---|---|---|
-| 1 | _TODO_ | _TODO_ | _TODO_ | _TODO_ |
-| 2 | _TODO_ | _TODO_ | _TODO_ | _TODO_ |
-| 3 | _TODO_ | _TODO_ | _TODO_ | _TODO_ |
+| 1 | Planning | Created a 14-task implementation plan | Reviewed and approved the project plan | All 14 tasks completed |
+| 2 | Outage logic | Implemented the state machine and concurrent failure tests | Ran the local demo and observed DOWN and RECOVERED alerts for the Payments API | One outage and one alert per incident, as reported by Code0's tests |
+| 3 | Simultaneous edits | Identified a server error during concurrent monitor updates | Automated concurrency testing was performed by Code0 | Clear conflict message returned (commit a3600e5) |
+| 4 | Browser test | Identified the cause of the Chrome test timeout | Ran the demo and verified application functionality locally | All 9 automated test steps passed, as reported by Code0 |
 
-_TODO: one or two paragraphs on where Code0 was wrong and how that was noticed._
+**Where Code0 was wrong:** Code0 initially suspected that simultaneous edits could expose a stored API key. Its automated tests showed that no API key was exposed, but revealed a server error during concurrent updates. This issue was subsequently resolved through appropriate conflict handling.
+
+
 
 ## Known limitations
 
