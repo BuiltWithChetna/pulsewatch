@@ -100,9 +100,16 @@ export async function getMonitorStats(id, { range, tz }) {
   const monitor = await findMonitor(id);
   const days = lastDays(30);
 
+  // The 24 hour uptime is always shown, so that chart can be reused when selected.
+  const lastDayChart = hourlyChart(monitor._id, CHART_HOURS['24h']);
+  const charts = {
+    '24h': () => lastDayChart,
+    '7d': () => hourlyChart(monitor._id, CHART_HOURS['7d']),
+    '30d': () => dailyChart(monitor._id, tz),
+  };
   const [chart, lastDay, dailyStats] = await Promise.all([
-    range === '30d' ? dailyChart(monitor._id, tz) : hourlyChart(monitor._id, CHART_HOURS[range]),
-    hourlyChart(monitor._id, CHART_HOURS['24h']),
+    charts[range](),
+    lastDayChart,
     DailyStat.find({ monitor: id, day: { $gte: days[0] } }).lean(),
   ]);
   const lastWeek = dailyStats.filter((stat) => stat.day >= days.at(-7));

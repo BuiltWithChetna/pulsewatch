@@ -39,7 +39,14 @@ const monitorSchema = new mongoose.Schema(
     sslCheckedAt: Date,
     sslExpiresAt: Date,
   },
-  { timestamps: true },
+  {
+    timestamps: true,
+    // save() fails if someone else saved the monitor since it was loaded. Rules
+    // that span several fields, such as which site may receive the saved headers,
+    // would otherwise be checked against values that are already outdated.
+    // The check engine is not affected: it uses atomic updates, not save().
+    optimisticConcurrency: true,
+  },
 );
 
 // Serves the scheduler's question: "which running monitor is due next?"

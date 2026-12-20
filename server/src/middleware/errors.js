@@ -19,6 +19,9 @@ function toHttpError(error) {
     const message = 'This value is already in use.';
     return new HttpError(409, message, path ? [{ path, message }] : undefined);
   }
+  if (error.name === 'VersionError') {
+    return new HttpError(409, 'Someone else just changed this. Reload the page and try again.');
+  }
   // Other request problems raised by Express itself, such as a malformed %-escape.
   if (error.status >= 400 && error.status < 500) {
     return new HttpError(error.status, 'The request could not be understood.');

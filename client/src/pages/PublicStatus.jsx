@@ -63,8 +63,8 @@ function StatusContent({ data }) {
         <StatusBadge status={headline.status} label={headline.text} />
       </p>
 
-      {data.maintenance.map((window) => (
-        <MaintenanceNotice key={`${window.startsAt}${window.endsAt}`} window={window} />
+      {data.maintenance.map((window, index) => (
+        <MaintenanceNotice key={`${window.startsAt}${index}`} window={window} />
       ))}
 
       {data.activeUpdates.length > 0 && (

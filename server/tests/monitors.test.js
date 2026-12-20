@@ -144,6 +144,47 @@ describe('secret headers', () => {
   });
 });
 
+describe('simultaneous edits', () => {
+  test('cannot be combined to send a saved header to another site', async () => {
+    const { monitor } = (
+      await create({ ...valid, headers: [{ name: 'X-Api-Key', value: 'top-secret' }] })
+    ).body;
+    const edit = (body) => api.patch(`/api/monitors/${monitor.id}`).set(admin.auth).send(body);
+
+    // Each edit is allowed by itself. Together they would pair the new address
+    // with the old secret, unless the second one notices the first.
+    const responses = await Promise.all([
+      edit({ url: 'https://attacker.example/', headers: [] }),
+      edit({ headers: [...monitor.headers, { name: 'X-Other', value: '1' }] }),
+    ]);
+
+    const saved = await Monitor.findById(monitor.id);
+    const leaks = saved.url.includes('attacker') && saved.headers.length > 0;
+    expect(leaks).toBe(false);
+    expect(responses.map((res) => res.status).sort()).toEqual([200, 409]);
+  });
+
+  test('cannot be combined into settings that are invalid together', async () => {
+    const { monitor } = (await create({ ...valid, intervalSec: 60, timeoutMs: 5000 })).body;
+    const edit = (body) => api.patch(`/api/monitors/${monitor.id}`).set(admin.auth).send(body);
+    const responses = await Promise.all([edit({ intervalSec: 30 }), edit({ timeoutMs: 30_000 })]);
+
+    expect(responses.map((res) => res.status).sort()).toEqual([200, 409]);
+    const { intervalSec, timeoutMs } = await Monitor.findById(monitor.id);
+    expect(timeoutMs).toBeLessThan(intervalSec * 1000);
+  });
+
+  test('do not conflict with a check that finishes meanwhile', async () => {
+    const { monitor } = (await create()).body;
+    const loaded = await Monitor.findById(monitor.id);
+    await Monitor.updateOne({ _id: monitor.id }, { $inc: { consecutiveFails: 1 } });
+    loaded.name = 'Renamed';
+    await loaded.save();
+    const saved = await Monitor.findById(monitor.id);
+    expect(saved).toMatchObject({ name: 'Renamed', consecutiveFails: 1 });
+  });
+});
+
 describe('pause and resume', () => {
   test('pausing closes the open outage, and repeating it is a conflict', async () => {
     const { monitor } = (await create()).body;

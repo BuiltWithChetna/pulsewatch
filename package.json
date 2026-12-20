@@ -3,7 +3,6 @@
   "version": "1.0.0",
   "private": true,
   "description": "Self-hosted uptime monitor with outage detection, alerts and a public status page",
-  "license": "MIT",
   "type": "module",
   "engines": {
     "node": ">=22"
